@@ -1,17 +1,17 @@
 import {Suspense} from "react";
-import {connection} from "next/server";
+import {notFound} from "next/navigation";
 
 import {getCachedDataFromDrupal, getDataFromDrupal} from "@/api";
 
-// Heads up: There is no `generateStaticParams` in this page
+// Generate a placeholder for the page, all dynamic pages have to have at least one param exported in generateStaticParams
+export function generateStaticParams() {
+  return [{id: "__"}];
+}
 
 async function DynamicData({id}: {id: string}) {
   let data;
 
   try {
-    // Execute this every time
-    await connection();
-
     data = await getDataFromDrupal(id);
   } catch (_error) {
     // If it fails, use the cached data snapshot that the shell used
@@ -23,6 +23,11 @@ async function DynamicData({id}: {id: string}) {
 
 export default async function IdPage({params}: {params: Promise<{id: string}>}) {
   const {id} = await params;
+
+  // Handle placeholder case
+  if (id === "__") {
+    return notFound();
+  }
 
   // Fetch information for the shell, which will be ISRd while mantaining dynamic data
   const data = await getCachedDataFromDrupal(id);

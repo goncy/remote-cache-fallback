@@ -12,7 +12,7 @@ export async function getDataFromDrupal(id: string) {
 }
 
 export async function getCachedDataFromDrupal(id: string) {
-  "use cache: remote";
+  "use cache";
 
   const data = await getDataFromDrupal(id);
 
